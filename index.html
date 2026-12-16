@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>写给妈妈的一封信</title>
+<style>
+  :root{
+    --paper:#fff6f7; --ink:#5a4148; --accent:#c97b86; --accent-soft:#f0cfd5;
+    --wax:#c0395a; --bg1:#fbeef1; --bg2:#f3d6df; --gold:#d9a86c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+    background:radial-gradient(120% 120% at 50% 0%,var(--bg1),var(--bg2));
+    color:var(--ink); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; min-height:100vh; overflow:hidden;
+    transition:background .8s ease;
+  }
+  body.reading{background:radial-gradient(120% 120% at 50% 0%,#f7e6ea,#e9c6d2);}
+  /* 飘落的爱心氛围 */
+  .hearts{position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden;}
+  .hearts span{
+    position:absolute; top:-30px; display:inline-block; color:var(--accent);
+    opacity:0; animation:fall linear infinite;
+  }
+  .hearts span::before{content:"\2661";}
+  @keyframes fall{
+    0%{transform:translateY(-30px) translateX(0) rotate(0); opacity:0;}
+    10%{opacity:.55;}
+    90%{opacity:.4;}
+    100%{transform:translateY(105vh) translateX(40px) rotate(30deg); opacity:0;}
+  }
+  .hint{
+    position:fixed; top:22px; left:50%; transform:translateX(-50%);
+    font-size:15px; letter-spacing:2px; color:#b08d93; opacity:.9;
+    z-index:30; text-align:center; pointer-events:none;
+    transition:opacity .4s ease; padding:0 12px;
+  }
+  /* 音乐按钮 */
+  .music-btn{
+    position:fixed; top:18px; right:18px; z-index:40;
+    width:42px; height:42px; border-radius:50%; border:none;
+    background:rgba(201,123,134,.92); color:#fff; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:0 4px 12px rgba(180,110,130,.35);
+    transition:transform .2s ease, background .3s ease, opacity .3s ease;
+    opacity:0; pointer-events:none;
+  }
+  body.music-on .music-btn{opacity:1; pointer-events:auto;}
+  .music-btn:active{transform:scale(.9);}
+  .music-btn .ic-off{display:none;}
+  .music-btn.muted{background:rgba(170,150,155,.9);}
+  .music-btn.muted .ic-on{display:none;}
+  .music-btn.muted .ic-off{display:inline;}
+  /* ===== 舞台 ===== */
+  .stage{
+    position:relative; width:min(90vw,720px); height:min(78vh,580px);
+    perspective:1600px; display:flex; align-items:center; justify-content:center;
+    z-index:5;
+  }
+  /* ===== 信封 ===== */
+  .envelope{
+    position:relative; width:min(78vw,440px); aspect-ratio:1.6/1;
+    background:linear-gradient(160deg,#fbe6ea,#f0cdd6);
+    border-radius:8px; box-shadow:0 18px 40px rgba(160,90,110,.30), inset 0 2px 4px rgba(255,255,255,.6);
+    transition:transform .8s cubic-bezier(.2,.8,.25,1), opacity .8s ease;
+    z-index:3; cursor:pointer;
+  }
+  body.closed .envelope{animation:breathe 2.8s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.012);}}
+  .env-fold{position:absolute;inset:0;border-radius:8px;overflow:hidden;}
+  .env-fold::before{
+    content:""; position:absolute; left:0; top:0; width:100%; height:100%;
+    background:
+      linear-gradient(28deg,transparent 50%,rgba(0,0,0,.05) 50%),
+      linear-gradient(-28deg,transparent 50%,rgba(0,0,0,.05) 50%);
+  }
+  .flap{
+    position:absolute; left:0; top:0; width:100%; height:60%;
+    background:linear-gradient(160deg,#f7d7de,#ecb7c3);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center; transform:rotateX(0deg);
+    transition:transform .7s cubic-bezier(.4,.1,.2,1), z-index .7s;
+    box-shadow:0 4px 10px rgba(160,90,110,.20);
+    z-index:6; backface-visibility:hidden;
+  }
+  body.open .flap, body.reading .flap{transform:rotateX(-178deg); z-index:1;}
+  .wax{
+    position:absolute; left:50%; top:58%; transform:translate(-50%,-50%);
+    width:60px; height:60px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#e8779a,var(--wax) 60%,#96223f);
+    box-shadow:0 4px 10px rgba(0,0,0,.25), inset 0 2px 4px rgba(255,255,255,.4);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:26px; z-index:7;
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  body.open .wax, body.reading .wax{opacity:0; transform:translate(-50%,-50%) scale(.6);}
+  /* ===== 信纸 ===== */
+  .letter{
+    position:absolute; left:50%; top:50%;
+    width:min(72vw,400px); height:min(58vh,440px);
+    transform:translate(-50%,-50%) scale(.55);
+    background:var(--paper); color:var(--ink);
+    border-radius:6px; box-shadow:0 22px 55px rgba(160,90,110,.40);
+    padding:34px 40px 30px; overflow:hidden;
+    opacity:0; z-index:2; pointer-events:none;
+    transition:transform .8s cubic-bezier(.2,.85,.25,1), width .8s ease, height .8s ease, opacity .5s ease;
+  }
+  body.open .letter{
+    opacity:1; z-index:5; pointer-events:auto; cursor:pointer;
+    transform:translate(-50%,-72%) scale(.72);
+    box-shadow:0 18px 40px rgba(160,90,110,.35);
+    animation:nudge 2.4s ease-in-out infinite .8s;
+  }
+  @keyframes nudge{0%,100%{transform:translate(-50%,-72%) scale(.72);}50%{transform:translate(-50%,-75%) scale(.74);}}
+  body.reading .letter{
+    width:min(90vw,660px); height:min(84vh,780px);
+    transform:translate(-50%,-50%) scale(1); opacity:1; z-index:18;
+    pointer-events:auto; cursor:auto; overflow:auto; animation:none;
+    box-shadow:0 26px 60px rgba(160,90,110,.45);
+  }
+  body.backing .letter{opacity:0; transform:translate(-50%,-58%) scale(.55);}
+  .letter-inner{transition:opacity .6s ease .2s; opacity:0;}
+  body.reading .letter-inner{opacity:1;}
+  .letter h1{text-align:center; font-size:21px; letter-spacing:3px; color:var(--accent); margin-bottom:16px; font-weight:700;}
+  .letter .greet{font-size:16px; margin-bottom:10px;}
+  .letter .salute{text-indent:2em; font-size:15px; margin-bottom:8px;}
+  .letter .para{text-indent:2em; font-size:15px; line-height:1.95; margin-bottom:12px; text-align:justify;}
+  .letter .wish{text-indent:2em; font-size:15px; margin-bottom:2px; line-height:1.9;}
+  .letter .sign{text-align:right; font-size:15px; margin-top:18px; line-height:1.9;}
+  .letter .rule{height:1px; background:var(--accent-soft); margin:2px 0 14px; border-radius:1px;}
+  .letter::-webkit-scrollbar{width:8px;}
+  .letter::-webkit-scrollbar-thumb{background:var(--accent-soft); border-radius:4px;}
+  .close-tip{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    font-size:13px; letter-spacing:1px; color:#b08d93; opacity:0;
+    z-index:31; pointer-events:none; transition:opacity .4s ease; text-align:center;
+  }
+  body.reading .close-tip{opacity:.85;}
+  @media (max-width:520px){ .hint{font-size:13px;} }
+</style>
+</head>
+<body class="closed">
+  <div class="hearts" id="hearts"></div>
+  <button class="music-btn" id="musicBtn" aria-label="音乐开关" title="音乐开关">
+    <span class="ic-on">&#9834;</span><span class="ic-off">&#9834;&#65039;</span>
+  </button>
+  <div class="hint" id="hint"></div>
+  <div class="stage" id="stage">
+    <div class="envelope" id="envelope">
+      <div class="env-fold"></div>
+      <div class="flap"></div>
+      <div class="wax">&#10084;</div>
+    </div>
+    <div class="letter" id="letter">
+      <div class="letter-inner">
+        <h1>见字如面 · 写给你的一封信</h1>
+        <div class="rule"></div>
+        <p class="greet">亲爱的妈妈：</p>
+        <p class="salute"> 您好！</p>
+        <p class="para">  时光飞逝，一眨眼我就陪您快十一年了。每当看到您忙碌的身影，我心里总涌起千言万语。这一次，我想把平时藏在心底的话，真心实意地讲给您听。</p>
+        <p class="para">  妈妈，您总是无微不至地照顾我，洗衣、叠被、做早餐……这些琐事几乎都被您包揽了。记得上个月我想帮您洗碗，刚伸手就被您轻轻推开：“别弄湿衣服，妈妈来就行。”那一刻，我站在厨房门口，望着您弯着腰刷碗的背影，心里又暖又酸——我多想替您分担一点啊！这让我渐渐失去了动手的机会，感觉自己动手能力还欠缺，而您也因此忙碌得停不下来。其实，我已经长大了，希望您能放手让我尝试独立。您可以从旁指导，即使我做得不够完美，也是在进步。哪怕每天只学会一点小技能，日积月累，长大后我也能照顾好自己，不再让您如此辛苦。</p>	
+	<p class="para">  此外，我还想劝您改掉一些影响健康的小习惯。记得有一次深夜，我隐约醒来，看向钟表，已经十二点了，您才刚上床，第二天却早早起身。我悄悄爬起来，给您留了一盏小夜灯，又倒了杯温水放在床头柜上。那一刻，我觉得您太辛苦了，每天睡得比谁都晚，起得比谁都早。长此以往，您的身体会吃不消的。我明白您是想先照顾好我们，再轮到自己。但为了您的健康，请您动作快一些，争取早些休息。</p>
+        <p class="para">  妈妈，我希望您能慢慢放手，让我独立；也希望您能改掉一些影响健康的习惯。这样，我们的生活会更美好，我也能更独立地成长——爱不仅是接受照顾，更是彼此陪伴、一起变好。</p>	
+	<p class="wish">  祝<br>身体健康，永远年轻！</p>
+        <p class="sign">您的儿子：贺良杰<br>2026年12月15日</p>
+      </div>
+    </div>
+  </div>
+  <div class="close-tip">读完之后，点击信纸以外的空白处，把信放回信封 &#10084;</div>
+
+<script>
+  var body=document.body;
+  var stage=document.getElementById('stage');
+  var envelope=document.getElementById('envelope');
+  var letter=document.getElementById('letter');
+  var hint=document.getElementById('hint');
+  var musicBtn=document.getElementById('musicBtn');
+  var state='closed';
+
+  var hints={
+    closed:"\u2661 一封写给你的信 · 轻触信封打开",
+    open:"信封已打开 · 轻触探出的信纸，展开阅读",
+    reading:"正在阅读 · 上下滑动查看，点空白处放回"
+  };
+  function render(){
+    hint.textContent=hints[state]||"";
+    hint.style.opacity = state==='reading' ? 0 : .9;
+    body.classList.toggle('closed', state==='closed');
+    body.classList.toggle('open', state==='open');
+    body.classList.toggle('reading', state==='reading');
+  }
+
+  /* ===== 飘落的爱心 ===== */
+  (function makeHearts(){
+    var wrap=document.getElementById('hearts');
+    for(var i=0;i<14;i++){
+      var s=document.createElement('span');
+      var size=10+Math.random()*16;
+      s.style.left=(Math.random()*100)+'%';
+      s.style.fontSize=size+'px';
+      s.style.animationDuration=(9+Math.random()*9)+'s';
+      s.style.animationDelay=(Math.random()*10)+'s';
+      s.style.color=(i%3===0)?'#d9a86c':'#c97b86';
+      wrap.appendChild(s);
+    }
+  })();
+
+  /* ===== 背景音乐：更舒缓温柔的旋律 ===== */
+  var audioCtx=null, master=null, musicOn=false, muted=false, loopTimer=null;
+  // 舒缓温柔的动机（C大调暖旋律，慢速低音量） [频率Hz, 拍数]; 0 为休止
+  var melody=[
+    [523.25,1],[587.33,1],[659.25,2],[587.33,1],[523.25,1],[659.25,2],
+    [783.99,1.5],[659.25,1.5],[587.33,2],[523.25,2],
+    [440.00,1],[523.25,1],[587.33,2],[659.25,1],[587.33,1],[523.25,2],
+    [493.88,1.5],[587.33,1.5],[523.25,3],[0,1]
+  ];
+  var UNIT=0.62; // 每拍秒数，慢速更温柔
+  function note(freq, start, dur){
+    if(freq<=0) return;
+    var osc=audioCtx.createOscillator();
+    var g=audioCtx.createGain();
+    osc.type='sine'; osc.frequency.value=freq;
+    var osc2=audioCtx.createOscillator();
+    var g2=audioCtx.createGain();
+    osc2.type='triangle'; osc2.frequency.value=freq; g2.gain.value=0.22;
+    osc2.connect(g2); g2.connect(g);
+    var end=start+dur;
+    g.gain.setValueAtTime(0.0001,start);
+    g.gain.exponentialRampToValueAtTime(0.9,start+0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001,end+0.16);
+    osc.connect(g); g.connect(master);
+    osc.start(start); osc.stop(end+0.3);
+    osc2.start(start); osc2.stop(end+0.3);
+  }
+  function playLoop(){
+    var t=audioCtx.currentTime+0.05;
+    var total=0;
+    for(var i=0;i<melody.length;i++){
+      var f=melody[i][0], d=melody[i][1]*UNIT;
+      note(f,t,d); t+=d; total+=d;
+    }
+    loopTimer=setTimeout(playLoop, (total+0.8)*1000);
+  }
+  function startMusic(){
+    if(musicOn) return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    master=audioCtx.createGain();
+    master.gain.value=0.12;
+    master.connect(audioCtx.destination);
+    musicOn=true;
+    body.classList.add('music-on');
+    musicBtn.classList.remove('muted'); muted=false;
+    playLoop();
+  }
+  function toggleMute(){
+    if(!musicOn) return;
+    muted=!muted;
+    master.gain.value = muted ? 0.0001 : 0.12;
+    musicBtn.classList.toggle('muted', muted);
+  }
+  musicBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleMute(); });
+
+  /* ===== 交互 ===== */
+  function openLetter(){ if(state!=='closed') return; startMusic(); state='open'; render(); }
+  function readLetter(){ if(state!=='open') return; state='reading'; render(); }
+  function closeBack(){
+    if(state!=='reading') return;
+    body.classList.add('backing');
+    state='closed';
+    setTimeout(function(){ body.classList.remove('backing'); }, 600);
+    render();
+  }
+  envelope.addEventListener('click', function(e){ e.stopPropagation(); openLetter(); });
+  letter.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(state==='open') readLetter();
+  });
+  document.addEventListener('click', function(e){
+    if(state!=='reading') return;
+    if(letter.contains(e.target)) return;
+    closeBack();
+  });
+  render();
+</script>
+</body>
+</html>
